@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Foodie Moodie – Menu</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0b0b;--card:#161616;--line:#2a2a2a;--gold:#fbbf24;--text:#f5f5f5;--muted:#a3a3a3;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-padding-top:70px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Poppins',system-ui,sans-serif}
+header{text-align:center;padding:26px 16px 10px}
+.logo{font-family:'Caveat Brush',cursive,sans-serif;font-size:clamp(2.4rem,9vw,3.6rem);line-height:1}
+.logo span{color:var(--gold)}
+.tag{color:var(--gold);font-family:'Caveat Brush',cursive,sans-serif;font-size:1.25rem;margin-top:6px}
+.badge{display:inline-block;margin-top:10px;background:var(--gold);color:#000;font-weight:600;border-radius:999px;padding:4px 16px;font-size:.9rem}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;gap:8px;overflow-x:auto;padding:10px 12px;border-bottom:1px solid var(--line)}
+nav a{flex:none;color:var(--text);border:1px solid var(--gold);border-radius:999px;padding:6px 14px;font-size:.9rem;cursor:pointer}
+main{max-width:640px;margin:0 auto;padding:6px 16px 120px}
+h2{font-family:'Caveat Brush',cursive,sans-serif;font-size:2rem;margin:24px 0 10px;display:inline-block;background:var(--gold);color:#000;padding:2px 18px;transform:skew(-6deg)}
+.row{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:12px;padding:10px 0;border-bottom:1px dotted #4a3d12}
+.nm{font-weight:600}
+.pr{color:var(--gold);font-weight:600;white-space:nowrap}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{width:30px;height:30px;border-radius:50%;border:1px solid var(--gold);background:transparent;color:var(--gold);font-size:1.1rem;line-height:1;cursor:pointer}
+.qty button.add{background:var(--gold);color:#000}
+.qty span{min-width:18px;text-align:center;font-weight:600}
+footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 120px}
+footer b{color:var(--gold)}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:10;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,#000 35%)}
+.bar button{display:flex;justify-content:space-between;width:100%;max-width:640px;margin:0 auto;background:var(--gold);color:#000;border:0;border-radius:14px;padding:14px 18px;font:600 1rem 'Poppins',sans-serif;cursor:pointer}
+.sheetwrap{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.75);display:flex;align-items:flex-end;justify-content:center}
+.panel{background:var(--card);width:100%;max-width:640px;max-height:90vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px))}
+.panel h3{margin:0 0 8px;font-family:'Caveat Brush',cursive,sans-serif;font-size:1.8rem;color:var(--gold)}
+.line{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.total{display:flex;justify-content:space-between;font-weight:600;font-size:1.1rem;padding:12px 0}
+.total span:last-child{color:var(--gold)}
+select,textarea{width:100%;background:#0b0b0b;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;margin:6px 0 10px}
+.btn{display:block;text-align:center;background:#25d366;color:#fff;text-decoration:none;font-weight:600;border-radius:12px;padding:14px;border:0;width:100%;font-family:inherit;font-size:1rem;cursor:pointer}
+.btn.alt{background:transparent;color:var(--muted);margin-top:8px}
+.btn.off{opacity:.45;pointer-events:none}
+.sheet{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:18px}
+.tbl{background:var(--card);border:1px dashed var(--gold);border-radius:16px;padding:18px;text-align:center}
+.tbl h3{margin:0 0 10px;font-family:'Caveat Brush',cursive,sans-serif;font-size:1.8rem;color:var(--gold)}
+.qrbox{display:inline-block;background:#fff;padding:10px;border-radius:10px}
+.tbl small{display:block;margin-top:8px;color:var(--muted);font-size:.7rem;word-break:break-all}
+.pbtn{display:inline-block;margin:6px 4px;background:var(--gold);color:#000;border:0;border-radius:999px;padding:8px 20px;font-weight:600;font-family:inherit;text-decoration:none;cursor:pointer}
+.center{text-align:center}
+
+/* ---------- Admin panel ---------- */
+#adm{padding-bottom:140px}
+.hint{color:var(--muted);font-size:.82rem;line-height:1.45;margin:0 0 10px}
+.hint b{color:var(--gold)}
+.admbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:4;display:flex;gap:8px;align-items:center;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line);margin-bottom:8px}
+.admbar .pbtn{margin:0;padding:8px 16px;font-size:.9rem}
+.dstat{flex:1;font-size:.78rem;color:var(--muted);min-width:0}
+.dstat.on{color:var(--gold);font-weight:600}
+.dstat.on::before{content:'● '}
+.acat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:14px 0}
+.chead{display:flex;gap:6px;align-items:center;margin-bottom:10px}
+.chead input[data-f=title]{flex:1;font-weight:600}
+.chead .cnt{font-size:.7rem;color:var(--muted);white-space:nowrap}
+.irow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px;padding:8px;border:1px solid #222;border-radius:10px;background:#101010}
+.irow.off{opacity:.55}
+.irow input[data-f=name]{flex:1 1 120px;min-width:0}
+.iprice{width:76px}
+.sh{font-size:.78rem;color:var(--muted);white-space:nowrap;display:flex;align-items:center;gap:4px}
+.iacts{display:flex;gap:4px;margin-left:auto}
+#adm input[data-f]{background:#0b0b0b;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;min-width:0}
+#adm input[type=checkbox]{width:auto;accent-color:var(--gold);margin:0}
+.mini{background:transparent;border:1px solid var(--line);border-radius:8px;color:var(--text);padding:6px 9px;cursor:pointer;line-height:1;font-size:.9rem;font-family:inherit}
+.mini:hover{border-color:var(--gold);color:var(--gold)}
+.pbtn.small{padding:6px 14px;font-size:.85rem;margin:2px 0 0}
+@media print{body{background:#fff;color:#000}.logo,.logo span{color:#000}.tbl{border-color:#000;background:#fff}.tbl h3{color:#000}.noprint,.bar{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Foodie <span>Moodie</span></div>
+  <div class="tag">Good Food · Good Mood</div>
+  <div id="badge"></div>
+</header>
+<nav id="nav" class="noprint"></nav>
+<main id="menu"></main>
+<main id="qrs" hidden>
+  <p class="center" style="color:var(--muted)">One unique QR code for each table. Print this page and place one on each table.</p>
+  <div class="sheet" id="sheet"></div>
+  <p class="center noprint"><button class="pbtn" onclick="window.print()">Print QR codes</button><a class="pbtn" href="#home">Back to menu</a></p>
+</main>
+<main id="adm" hidden></main>
+<footer id="foot">Stay Hungry ♥ Stay Happy<br>WhatsApp: <b>+880 1922-820662</b></footer>
+
+<div class="bar" id="bar" hidden><button id="viewOrder"><span id="barCount"></span><span id="barTotal"></span></button></div>
+
+<div class="sheetwrap" id="review" hidden>
+  <div class="panel">
+    <h3>Your order</h3>
+    <div id="lines"></div>
+    <div class="total"><span>Total</span><span id="grand"></span></div>
+    <div id="tableSel" hidden>
+      <label for="tsel">Your table</label>
+      <select id="tsel"><option value="">Select table</option></select>
+    </div>
+    <label for="note">Note (optional)</label>
+    <textarea id="note" rows="2" placeholder="e.g. no onion, less spicy"></textarea>
+    <a class="btn" id="confirm" target="_blank" rel="noopener">Confirm order on WhatsApp</a>
+    <button class="btn alt" id="back">Back to menu</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+var TABLES = 4, PHONE = '8801922820662';
+var MENU = [
+ {id:"food", title:"Food", items:[["Burger",60],["French Fries",40],["Chicken Roll",40],["Vegetable Roll",30],["Chicken Fry",50],["Foodie Moodie Special Pizza Bun",70]]},
+ {id:"dessert", title:"Dessert", items:[["Chocolate Cake",70],["Vanilla Cake",60],["Pudding",50]]},
+ {id:"drinks", title:"Drinks", items:[["Lassi",60],["Cold Coffee",70],["Hot Coffee",50],["Milk Tea",20]]},
+ {id:"soft", title:"Soft Drink", items:[["Mojo",20],["Coca-Cola",25],["7up",25]]}
+];
+var cart = {}, table = '', all = [];
+var $ = function(id){ return document.getElementById(id); };
+var menu = $('menu'), nav = $('nav');
+
+function build(){
+nav.innerHTML='';menu.innerHTML='';all=[];
+MENU.forEach(function(c){
+  var a = document.createElement('a'); a.textContent = c.title;
+  a.addEventListener('click', function(){ var s=$(c.id); if(s) s.scrollIntoView(); });
+  nav.appendChild(a);
+  var s = document.createElement('section'); s.id = c.id;
+  var h = '<h2>' + esc(c.title) + '</h2>';
+  c.items.forEach(function(i){
+    if (i[2]) return; var k = all.length; all.push({name:i[0], price:i[1]});
+    h += '<div class="row"><span class="nm">' + esc(i[0]) + '</span><span class="pr">BDT ' + i[1] + '</span>' +
+      '<span class="qty" id="q' + k + '"></span></div>';
+  });
+  s.innerHTML = h; menu.appendChild(s);
+});
+all.forEach(function(_, k){ drawQty(k); });
+}
+function drawQty(k){
+  var n = cart[k] || 0, el = $('q' + k);
+  if (!el) return;
+  el.innerHTML = n ? '<button data-k="' + k + '" data-d="-1">−</button><span>' + n + '</span><button class="add" data-k="' + k + '" data-d="1">+</button>'
+                   : '<button class="add" data-k="' + k + '" data-d="1">+</button>';
+}
+document.addEventListener('click', function(e){
+  var b = e.target.closest('button[data-k]'); if (!b) return;
+  var k = +b.dataset.k, n = Math.max(0, (cart[k] || 0) + (+b.dataset.d));
+  if (n) cart[k] = n; else delete cart[k];
+  drawQty(k); update();
+});
+function totals(){
+  var c = 0, t = 0;
+  Object.keys(cart).forEach(function(k){ c += cart[k]; t += cart[k] * all[k].price; });
+  return {count:c, total:t};
+}
+function buildMsg(){
+  var tt = totals(), lines = ['*New Order – Foodie Moodie*', 'Table: ' + (table || '—'), ''];
+  Object.keys(cart).forEach(function(k){
+    lines.push('• ' + all[k].name + ' x' + cart[k] + ' = BDT ' + cart[k] * all[k].price);
+  });
+  lines.push('', '*Total: BDT ' + tt.total + '*');
+  var note = $('note').value.trim(); if (note) lines.push('Note: ' + note);
+  return lines.join('\n');
+}
+function update(){
+  var tt = totals();
+  $('bar').hidden = !tt.count || isQr() || location.hash === '#admin';
+  $('barCount').textContent = '🛒 ' + tt.count + (tt.count === 1 ? ' item' : ' items') + ' · Review order';
+  $('barTotal').textContent = 'BDT ' + tt.total;
+  var h = '';
+  Object.keys(cart).forEach(function(k){
+    h += '<div class="line"><span>' + esc(all[k].name) + ' × ' + cart[k] + '</span><span>BDT ' + cart[k] * all[k].price + '</span></div>';
+  });
+  $('lines').innerHTML = h; $('grand').textContent = 'BDT ' + tt.total;
+  var ok = tt.count > 0 && table;
+  var a = $('confirm');
+  a.classList.toggle('off', !ok);
+  a.href = ok ? 'https://wa.me/' + PHONE + '?text=' + encodeURIComponent(buildMsg()) : '#';
+  if (!tt.count) $('review').hidden = true;
+}
+$('viewOrder').addEventListener('click', function(){ $('review').hidden = false; update(); });
+$('back').addEventListener('click', function(){ $('review').hidden = true; });
+$('note').addEventListener('input', update);
+$('tsel').addEventListener('change', function(){ table = this.value; update(); });
+for (var t = 1; t <= TABLES; t++){ var o = document.createElement('option'); o.value = t; o.textContent = 'Table ' + t; $('tsel').appendChild(o); }
+
+function isQr(){ return location.hash === '#tables'; }
+var base = location.origin + location.pathname + location.search, built = false;
+function buildSheet(){
+  if (built) return; built = true;
+  for (var t = 1; t <= TABLES; t++){
+    var d = document.createElement('div'); d.className = 'tbl';
+    var url = base + '#table-' + t;
+    d.innerHTML = '<h3>Table ' + t + '</h3><div class="qrbox"></div><small>' + url + '</small>';
+    $('sheet').appendChild(d);
+    try { new QRCode(d.querySelector('.qrbox'), {text: url, width: 170, height: 170}); } catch(e){ d.querySelector('.qrbox').textContent = 'QR unavailable'; }
+  }
+}
+function route(){
+  var qr = isQr();
+  var ad = location.hash === '#admin';
+  $('qrs').hidden = !qr; $('adm').hidden = !ad; menu.hidden = qr || ad; nav.hidden = qr || ad; $('foot').hidden = false;
+  if (ad) initAdmin();
+  var m = /^#table-(\d+)$/.exec(location.hash);
+  if (m && +m[1] >= 1 && +m[1] <= TABLES) table = m[1];
+  $('badge').innerHTML = table ? '<span class="badge">Table ' + table + '</span>' : '';
+  $('tableSel').hidden = !!table;
+  if (qr) buildSheet();
+  update(); window.scrollTo(0,0);
+}
+window.addEventListener('hashchange', route);
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function norm(m){ return m.map(function(c, ci){ return {id:'c' + ci, title:c.title, items:c.items}; }); }
+
+/* ============ ADMIN PANEL ============ */
+var draft = null, saved = null, dirty = false, adminOk = false;
+
+async function initAdmin(){
+  var box = $('adm');
+  if (adminOk && draft){ drawAdmin(); return; }
+  box.innerHTML = '<h2>Admin</h2><p style="color:var(--muted)">Checking access…</p>';
+  var ok = false;
+  try { var u = await window.claude.use('user'); ok = !!(u && await u.canEdit()); } catch(e){}
+  if (!ok){
+    box.innerHTML = '<h2>Admin</h2><p>Admin only. Open this page while signed in to the owner account.</p><a class="pbtn" href="#home">Back to menu</a>';
+    return;
+  }
+  adminOk = true;
+  draft = JSON.parse(JSON.stringify(MENU));
+  saved = JSON.parse(JSON.stringify(MENU));
+  dirty = false;
+  drawAdmin();
+}
+
+function setDirty(v){
+  dirty = v;
+  var d = $('dstat'); if (!d) return;
+  d.textContent = v ? 'Unsaved changes' : 'All changes saved';
+  d.className = 'dstat' + (v ? ' on' : '');
+}
+
+function drawAdmin(){
+  var h = '<h2>Admin</h2>';
+  h += '<p class="hint">Edit names, prices and order. Untick <b>Show</b> to hide an item (e.g. sold out). ' +
+       'Use <b>↑ ↓</b> to reorder. Customers only see the changes after you press <b>Save</b>.</p>';
+  h += '<div class="admbar"><span id="dstat" class="dstat"></span>' +
+       '<button class="mini" data-act="reset">Discard</button>' +
+       '<button class="pbtn" data-act="save">Save changes</button></div>';
+
+  if (!draft.length) h += '<p class="center" style="color:var(--muted)">No categories yet — add one below.</p>';
+
+  draft.forEach(function(c, ci){
+    var hidden = c.items.filter(function(i){ return i[2]; }).length;
+    h += '<div class="acat">';
+    h += '<div class="chead">';
+    h += '<input data-f="title" data-c="' + ci + '" value="' + esc(c.title) + '" placeholder="Category name">';
+    if (hidden) h += '<span class="cnt">' + hidden + ' hidden</span>';
+    h += '<button class="mini" data-act="catup" data-c="' + ci + '" title="Move category up">↑</button>';
+    h += '<button class="mini" data-act="catdown" data-c="' + ci + '" title="Move category down">↓</button>';
+    h += '<button class="mini" data-act="delcat" data-c="' + ci + '" title="Delete category">🗑</button>';
+    h += '</div>';
+
+    c.items.forEach(function(i, ii){
+      var a = 'data-c="' + ci + '" data-i="' + ii + '"';
+      h += '<div class="irow' + (i[2] ? ' off' : '') + '">';
+      h += '<input data-f="name" ' + a + ' value="' + esc(i[0]) + '" placeholder="Item name">';
+      h += '<input type="number" min="0" step="1" class="iprice" data-f="price" ' + a + ' value="' + esc(i[1]) + '">';
+      h += '<label class="sh"><input type="checkbox" data-f="show" ' + a + (i[2] ? '' : ' checked') + '> Show</label>';
+      h += '<span class="iacts">';
+      h += '<button class="mini" data-act="up" ' + a + ' title="Move up">↑</button>';
+      h += '<button class="mini" data-act="down" ' + a + ' title="Move down">↓</button>';
+      h += '<button class="mini" data-act="del" ' + a + ' title="Delete item">🗑</button>';
+      h += '</span></div>';
+    });
+
+    h += '<button class="pbtn small" data-act="add" data-c="' + ci + '">+ Add item</button>';
+    h += '</div>';
+  });
+
+  h += '<p class="center"><button class="pbtn" data-act="addcat">+ Add category</button>' +
+       '<a class="pbtn" href="#home">View menu</a></p>';
+  h += '<p id="astat" class="center" style="font-size:.85rem;color:var(--muted)"></p><div id="afall"></div>';
+
+  $('adm').innerHTML = h;
+  setDirty(dirty);
+}
+
+$('adm').addEventListener('input', function(e){
+  var t = e.target, f = t.dataset.f; if (!f) return;
+  var c = draft[+t.dataset.c]; if (!c) return;
+  if (f === 'title') c.title = t.value;
+  else {
+    var it = c.items[+t.dataset.i]; if (!it) return;
+    if (f === 'name') it[0] = t.value;
+    else if (f === 'price') it[1] = t.value;
+    else if (f === 'show'){ it[2] = t.checked ? 0 : 1; }
+  }
+  setDirty(true);
+  if (f === 'show') drawAdmin();            // refresh the "hidden" count + dimming
+});
+
+$('adm').addEventListener('click', function(e){
+  var b = e.target.closest('button[data-act]'); if (!b) return;
+  var act = b.dataset.act, ci = +b.dataset.c, ii = +b.dataset.i, changed = false;
+
+  switch (act){
+    case 'add':
+      draft[ci].items.push(['', 0, 0]); changed = true; break;
+    case 'del':
+      if (!confirm('Delete "' + (draft[ci].items[ii][0] || 'this item') + '"?')) return;
+      draft[ci].items.splice(ii, 1); changed = true; break;
+    case 'up':
+      if (ii > 0){ var arr = draft[ci].items; arr.splice(ii - 1, 0, arr.splice(ii, 1)[0]); changed = true; }
+      break;
+    case 'down':
+      if (ii < draft[ci].items.length - 1){ var arr2 = draft[ci].items; arr2.splice(ii + 1, 0, arr2.splice(ii, 1)[0]); changed = true; }
+      break;
+    case 'catup':
+      if (ci > 0){ draft.splice(ci - 1, 0, draft.splice(ci, 1)[0]); changed = true; }
+      break;
+    case 'catdown':
+      if (ci < draft.length - 1){ draft.splice(ci + 1, 0, draft.splice(ci, 1)[0]); changed = true; }
+      break;
+    case 'addcat':
+      draft.push({title:'New category', items:[]}); changed = true; break;
+    case 'delcat':
+      if (!confirm('Delete the whole "' + draft[ci].title + '" category?')) return;
+      draft.splice(ci, 1); changed = true; break;
+    case 'save':
+      saveMenu(); return;
+    case 'reset':
+      if (!dirty) return;
+      if (!confirm('Discard all unsaved changes?')) return;
+      draft = JSON.parse(JSON.stringify(saved));
+      setDirty(false); drawAdmin(); return;
+  }
+
+  if (!changed) return;
+  setDirty(true);
+  drawAdmin();
+
+  if (act === 'add'){
+    var el = document.querySelector('#adm input[data-f="name"][data-c="' + ci + '"][data-i="' + (draft[ci].items.length - 1) + '"]');
+    if (el){ el.focus(); el.scrollIntoView({block:'center'}); }
+  }
+});
+
+async function saveMenu(){
+  var st = $('astat');
+  if (st) st.textContent = 'Saving…';
+
+  var clean = draft.map(function(c){
+    return {
+      title: String(c.title).trim() || 'Menu',
+      items: c.items
+        .filter(function(i){ return String(i[0]).trim(); })
+        .map(function(i){ return [String(i[0]).trim(), Math.max(0, Number(i[1]) || 0), i[2] ? 1 : 0]; })
+    };
+  });
+
+  var json = JSON.stringify({menu: clean});
+
+  try {
+    var a = await window.claude.use('artifact'); if (!a) throw {code:'not_granted'};
+    await a.publish({'menu.json': {content: json, contentType:'application/json'}});
+
+    MENU = norm(clean);
+    cart = {}; build(); update();
+
+    draft = JSON.parse(JSON.stringify(MENU));
+    saved = JSON.parse(JSON.stringify(MENU));
+    setDirty(false);
+    drawAdmin();
+    $('astat').textContent = 'Saved ✓ Customers see the new menu when they scan or reload.';
+    $('astat').style.color = 'var(--gold)';
+  } catch(err){
+    if (!st) return;
+    st.style.color = 'var(--muted)';
+    st.textContent = 'Could not save automatically (' + ((err && err.code) || 'error') +
+      '). Copy the text below and send it to Claude, and I will update the menu for you.';
+    $('afall').innerHTML = '<textarea rows="6" readonly style="width:100%;background:#0b0b0b;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit">' + esc(json) + '</textarea>';
+  }
+}
+/* ========== END ADMIN PANEL ========== */
+
+MENU = norm(MENU); build(); route();
+try { fetch('menu.json', {cache:'no-store'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){ if (j && Array.isArray(j.menu) && j.menu.length){ MENU = norm(j.menu); cart = {}; build(); update(); } }).catch(function(){}); } catch(e){}
+</script>
+</body>
+</html>
