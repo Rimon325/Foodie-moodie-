@@ -47,6 +47,7 @@ select,textarea{width:100%;background:#0b0b0b;color:var(--text);border:1px solid
 .qrbox{display:inline-block;background:#fff;padding:10px;border-radius:10px}
 .tbl small{display:block;margin-top:8px;color:var(--muted);font-size:.7rem;word-break:break-all}
 .pbtn{display:inline-block;margin:6px 4px;background:var(--gold);color:#000;border:0;border-radius:999px;padding:8px 20px;font-weight:600;font-family:inherit;text-decoration:none;cursor:pointer}
+.pbtn:disabled{opacity:.6;cursor:not-allowed}
 .center{text-align:center}
 
 /* ---------- Admin panel ---------- */
@@ -228,7 +229,22 @@ function norm(m){ return m.map(function(c, ci){ return {id:'c' + ci, title:c.tit
 /* ================= GITHUB STORAGE ================= */
 var GHKEY = 'fm_gh_cfg';
 function ghCfg(){
-  try { return JSON.parse(localStorage.getItem(GHKEY)) || {}; } catch(e){ return {}; }
+  try {
+    var c = JSON.parse(localStorage.getItem(GHKEY)) || {};
+    
+    // Auto-detect owner and repo from GitHub Pages URL
+    if (!c.owner || !c.repo) {
+      var parts = location.hostname.split('.');
+      if (parts.length >= 3 && parts[1] === 'github' && parts[2] === 'io') {
+        c.owner = parts[0]; // e.g., 'rimon325'
+        var pathParts = location.pathname.split('/').filter(Boolean);
+        if (pathParts.length > 0) {
+          c.repo = pathParts[0]; // e.g., 'Foodie-moodie'
+        }
+      }
+    }
+    return c;
+  } catch(e){ return {}; }
 }
 function ghSetCfg(c){ localStorage.setItem(GHKEY, JSON.stringify(c)); }
 function ghClearCfg(){ localStorage.removeItem(GHKEY); }
@@ -274,7 +290,7 @@ async function ghGet(){
 }
 async function ghPut(contentStr, message){
   var c = ghCfg();
-  var cur = await ghGet();                       // need the current sha to update
+  var cur = await ghGet(); // Get current sha to update
   var body = {
     message: message,
     content: b64enc(contentStr),
@@ -287,7 +303,7 @@ async function ghPut(contentStr, message){
     body: JSON.stringify(body)
   });
   if (r.status === 401) throw new Error('Token invalid (401).');
-  if (r.status === 403) throw new Error('No write permission (403).');
+  if (r.status === 403) throw new Error('No write permission (403). Check your Token Permissions.');
   if (r.status === 409) throw new Error('Conflict — file changed elsewhere. Reload and retry.');
   if (!r.ok){ var t = await r.text(); throw new Error('GitHub ' + r.status + ': ' + t.slice(0, 160)); }
   return await r.json();
@@ -299,10 +315,10 @@ var draft = null, saved = null, dirty = false, adminOk = false;
 
 function drawConnect(msg){
   var c = ghCfg();
-  var h = '<h2>Admin</h2>';
+  var h = '<h2>Admin Setup</h2>';
   h += '<p class="hint">This panel saves your menu straight into a file in your <b>GitHub repository</b>. ' +
        'Create a <b>fine-grained token</b> with <b>Contents: Read and write</b> on that one repo, paste it below and press Connect. ' +
-       'The token stays in this browser only — use your own device and never share it.</p>';
+       'The token stays in this browser only.</p>';
   h += '<p class="hint">Create a token here: <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a></p>';
   if (msg) h += '<div class="msgbox err">' + esc(msg) + '</div>';
   h += '<div class="gh">';
@@ -324,9 +340,10 @@ function drawConnect(msg){
       path: $('ghPath').value.trim() || 'menu.json',
       token: $('ghToken').value.trim()
     };
-    if (!cfg.owner || !cfg.repo || !cfg.token){ drawConnect('Owner, repo and token are required.'); return; }
+    if (!cfg.owner || !cfg.repo || !cfg.token){ alert('Owner, repo and token are required.'); return; }
     ghSetCfg(cfg);
     $('adm').innerHTML = '<h2>Admin</h2><p style="color:var(--muted)">Connecting to GitHub…</p>';
+    adminOk = false; draft = null;
     initAdmin();
   });
 }
@@ -373,7 +390,7 @@ function cleanDraft(){
 
 function drawAdmin(){
   var cfg = ghCfg();
-  var h = '<h2>Admin</h2>';
+  var h = '<h2>Admin Panel</h2>';
   h += '<p class="hint">Saving to <b>' + esc(cfg.owner + '/' + cfg.repo) + '</b> → <b>' + esc(cfg.path || 'menu.json') +
        '</b> (' + esc(cfg.branch || 'main') + '). Edit names, prices and order. Untick <b>Show</b> to hide an item ' +
        '(e.g. sold out). Use <b>↑ ↓</b> to reorder. Customers see changes after you press <b>Save</b>.</p>';
@@ -413,8 +430,8 @@ function drawAdmin(){
   });
 
   h += '<p class="center"><button class="pbtn" data-act="addcat">+ Add category</button>' +
-       '<a class="pbtn" href="#home">View menu</a></p>';
-  h += '<p id="astat" class="center" style="font-size:.85rem;color:var(--muted)"></p><div id="afall"></div>';
+       '<a class="pbtn" href="#home" style="background:transparent;border:1px solid var(--gold);color:var(--gold)">View menu</a></p>';
+  h += '<p id="astat" class="center" style="font-size:.85rem;color:var(--muted);margin-bottom:10px"></p><div id="afall"></div>';
   h += '<p class="center" style="margin-top:20px"><button class="mini" data-act="logout">Disconnect GitHub</button></p>';
 
   $('adm').innerHTML = h;
@@ -502,6 +519,8 @@ function downloadJson(){
 async function saveMenu(){
   var st = $('astat');
   if (st){ st.style.color = 'var(--muted)'; st.textContent = 'Saving to GitHub…'; }
+  var btn = document.querySelector('button[data-act="save"]');
+  if (btn) { btn.textContent = 'Saving...'; btn.disabled = true; }
 
   var clean = cleanDraft();
   var json = JSON.stringify({menu: clean}, null, 2);
@@ -519,17 +538,29 @@ async function saveMenu(){
 
     var s2 = $('astat');
     s2.style.color = 'var(--gold)';
-    s2.textContent = 'Saved to GitHub ✓  If you use GitHub Pages, wait ~1 minute for it to rebuild, then reload.';
+    s2.textContent = 'Saved to GitHub ✓ If you use GitHub Pages, wait ~1 min for it to rebuild, then reload.';
   } catch(err){
     var s3 = $('astat');
     if (s3){
       s3.style.color = '#fca5a5';
       s3.textContent = 'Save failed: ' + err.message;
     }
+    
+    var hint = '';
+    if (err.message.includes('403') || err.message.includes('401')) {
+      hint = 'আপনার টোকেনে "Contents: Read and write" পারমিশন আছে কি না চেক করুন।';
+    } else if (err.message.includes('404')) {
+      hint = 'রিপোজিটরি বা ফাইল খুঁজে পাওয়া যায়নি। Owner, Repo, এবং Branch ঠিক আছে কি না দেখুন।';
+    } else {
+      hint = 'নিচের ডেটা কপি করে ম্যানুয়ালি menu.json ফাইলে সেভ করতে পারেন।';
+    }
+
     $('afall').innerHTML =
-      '<div class="msgbox err">Could not save automatically. You can press <b>Download</b> and commit the file by hand.</div>' +
+      '<div class="msgbox err"><b>Could not save automatically.</b><br>' + hint + '</div>' +
       '<textarea rows="6" readonly style="width:100%;background:#0b0b0b;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit">' +
       esc(json) + '</textarea>';
+  } finally {
+    if (btn) { btn.textContent = 'Save to GitHub'; btn.disabled = false; }
   }
 }
 /* ========== END ADMIN PANEL ========== */
