@@ -1,1 +1,44 @@
-
+{
+  "menu": [
+    {
+      "id": "food",
+      "title": "Food",
+      "items": [
+        ["Burger", 60],
+        ["French Fries", 40],
+        ["Chicken Roll", 40],
+        ["Vegetable Roll", 30],
+        ["Chicken Fry", 50],
+        ["Foodie Moodie Special Pizza Bun", 70]
+      ]
+    },
+    {
+      "id": "dessert",
+      "title": "Dessert",
+      "items": [
+        ["Chocolate Cake", 70],
+        ["Vanilla Cake", 60],
+        ["Pudding", 50]
+      ]
+    },
+    {
+      "id": "drinks",
+      "title": "Drinks",
+      "items": [
+        ["Lassi", 60],
+        ["Cold Coffee", 70],
+        ["Hot Coffee", 50],
+        ["Milk Tea", 20]
+      ]
+    },
+    {
+      "id": "soft",
+      "title": "Soft Drink",
+      "items": [
+        ["Mojo", 20],
+        ["Coca-Cola", 25],
+        ["7up", 25]
+      ]
+    }
+  ]
+}
